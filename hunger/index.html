@@ -1,136 +1,413 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#151513" media="(prefers-color-scheme: dark)">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Hunger Check-In">
-  <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
-  <title>Hunger Check-In</title>
-</head>
-<body>
-<div id="hunger-app" class="app">
-  <header class="hero">
-    <div>
-      <p class="eyebrow">HUNGER CHECK-IN</p>
-      <h1>What is your body asking for?</h1>
-      <p class="sub">No judgment. No calories. Just notice what’s happening before you decide.</p>
-    </div>
-    <div class="clock" id="clock" aria-label="Current time"></div>
-  </header>
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+  <meta content="yes" name="apple-mobile-web-app-capable"/>
+  <meta content="Hunger Check-In" name="apple-mobile-web-app-title"/>
+  <link href="icon.png" rel="apple-touch-icon"/>
+  <title>
+   Hunger Check-In
+  </title>
+  <style>
+   :root {
+  color-scheme:light dark;
+  --bg:light-dark(#f6f4ee,#151513);
+  --panel:light-dark(#fff,#22221f);
+  --soft:light-dark(#eeece5,#2b2b27);
+  --line:light-dark(#dedbd1,#3b3b35);
+  --ink:light-dark(#20201d,#f3f1ea);
+  --muted:light-dark(#706e66,#aaa89f);
+  --accent:light-dark(#4e6855,#9fc5a9);
+  --on:light-dark(#fff,#142019)
+}
 
+* {
+  box-sizing:border-box
+}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.45 system-ui,sans-serif
+}
+
+main {
+  max-width:760px;
+  margin:auto;
+  padding:24px 16px 60px
+}
+
+h1 {
+  font-size:clamp(30px,7vw,42px);
+  line-height:1.08;
+  margin:8px 0
+}
+
+h2 {
+  font-size:19px;
+  margin:0 0 12px
+}
+
+p {
+  margin:8px 0
+}
+
+.eyebrow {
+  font-size:12px;
+  letter-spacing:.13em;
+  font-weight:800;
+  color:var(--accent)
+}
+
+.muted,small {
+  color:var(--muted)
+}
+
+section,article {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px;
+  margin:12px 0
+}
+
+button,select,textarea,input {
+  font:inherit;
+  color:inherit
+}
+
+button,select,textarea {
+  background:var(--soft);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px;
+  min-height:44px
+}
+
+button {
+  cursor:pointer
+}
+
+button[aria-pressed=true] {
+  background:var(--accent);
+  color:var(--on);
+  border-color:var(--accent)
+}
+
+.chips {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px
+}
+
+.primary {
+  background:var(--accent);
+  color:var(--on);
+  font-weight:750;
+  width:100%
+}
+
+textarea,select {
+  width:100%
+}
+
+input[type=range] {
+  width:100%;
+  accent-color:var(--accent)
+}
+
+.row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px
+}
+
+.stat {
+  background:var(--soft);
+  padding:12px;
+  border-radius:12px
+}
+
+.stat strong {
+  display:block;
+  font-size:25px
+}
+
+.bar {
+  height:8px;
+  background:var(--soft);
+  border-radius:8px;
+  overflow:hidden
+}
+
+.bar i {
+  display:block;
+  background:var(--accent);
+  height:100%
+}
+
+button:disabled {
+  opacity:.55
+}
+
+button:focus-visible {
+  outline:3px solid var(--accent);
+  outline-offset:2px
+}
+
+[hidden] {
+  display:none!important
+}
+
+#status {
+  overflow-wrap:anywhere
+}
+
+header {
+  margin-bottom:18px
+}
+  </style>
+ </head>
+ <body>
   <main>
-    <section class="panel">
-      <div class="section-head">
-        <div>
-          <span class="step">1</span>
-          <h2>How hungry are you?</h2>
-        </div>
-        <strong id="hungerValue" class="score">5</strong>
-      </div>
-      <input id="hunger" type="range" min="0" max="10" step="1" value="5" aria-label="Hunger level from zero to ten">
-      <div class="scale-labels"><span>0<br><small>Not hungry</small></span><span>5<br><small>Neutral</small></span><span>10<br><small>Extremely hungry</small></span></div>
-      <div id="hungerMeaning" class="meaning" aria-live="polite">Some hunger may be present. Check your body cues.</div>
+   <header>
+    <div class="eyebrow">
+     HUNGER CHECK-IN 2.0
+    </div>
+    <h1>
+     Notice. Understand. Decide.
+    </h1>
+    <p class="muted">
+     No judgment. No calories. You don't have to know whether you're hungry.
+    </p>
+   </header>
+   <nav class="chips" id="nav">
+    <button aria-pressed="true" data-tab="check">
+     Check-in
+    </button>
+    <button data-tab="history">
+     History
+    </button>
+    <button data-tab="insights">
+     Insights
+    </button>
+   </nav>
+   <div id="check">
+    <section>
+     <h2>
+      What kind of check-in?
+     </h2>
+     <div class="chips" id="modes">
+     </div>
     </section>
-
-    <section class="panel">
-      <div class="section-head"><div><span class="step">2</span><h2>What are you noticing?</h2></div></div>
-      <p class="hint">Tap everything that fits.</p>
-      <div class="chips" id="bodyCues">
-        <button type="button" data-value="Stomach feels empty">Empty stomach</button>
-        <button type="button" data-value="Stomach growling">Growling</button>
-        <button type="button" data-value="Low energy">Low energy</button>
-        <button type="button" data-value="Weak or shaky">Weak / shaky</button>
-        <button type="button" data-value="Headache or achy">Headache / achy</button>
-        <button type="button" data-value="Irritable">Irritable</button>
-        <button type="button" data-value="Hard to concentrate">Hard to focus</button>
-        <button type="button" data-value="No physical hunger cues">No physical cues</button>
-      </div>
+    <form id="form">
+     <div id="questions">
+     </div>
+     <section>
+      <label for="note">
+       Optional notes
+      </label>
+      <textarea id="note" maxlength="1000" rows="2"></textarea>
+      <button class="primary" id="save" type="submit">
+       Save check-in
+      </button>
+     </section>
+    </form>
+   </div>
+   <div hidden="" id="history">
+    <div class="row">
+     <h2>
+      Your check-ins
+     </h2>
+     <button id="refresh">
+      Refresh
+     </button>
+    </div>
+    <div id="entries">
+    </div>
+   </div>
+   <div hidden="" id="insights">
+    <section>
+     <div class="row">
+      <h2>
+       Eating patterns
+      </h2>
+      <select aria-label="Time period" id="period" style="width:auto">
+       <option value="30">
+        30 days
+       </option>
+       <option value="7">
+        7 days
+       </option>
+       <option value="0">
+        All time
+       </option>
+      </select>
+     </div>
+     <div id="analysis">
+     </div>
     </section>
-
-    <section class="panel">
-      <div class="section-head"><div><span class="step">3</span><h2>Why did food come to mind?</h2></div></div>
-      <p class="hint">Tap everything that fits.</p>
-      <div class="choice-grid" id="triggers">
-        <button type="button" data-value="Physical hunger"><span>🍽️</span><b>Physical hunger</b><small>My body feels like it needs food</small></button>
-        <button type="button" data-value="Craving"><span>🍪</span><b>Craving</b><small>I want a particular food</small></button>
-        <button type="button" data-value="Habit or routine"><span>🔁</span><b>Habit</b><small>This is when I usually eat</small></button>
-        <button type="button" data-value="Boredom"><span>🫥</span><b>Boredom</b><small>I want something to do</small></button>
-        <button type="button" data-value="Stress or emotion"><span>🧠</span><b>Stress / emotion</b><small>Food sounds comforting</small></button>
-        <button type="button" data-value="Tiredness"><span>😴</span><b>Tiredness</b><small>I’m exhausted</small></button>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="section-head"><div><span class="step">4</span><h2>How strong is the urge to eat?</h2></div><strong id="urgeValue" class="score">5</strong></div>
-      <input id="urge" type="range" min="0" max="10" step="1" value="5" aria-label="Urge to eat from zero to ten">
-      <div class="scale-labels"><span>0<br><small>None</small></span><span>5<br><small>Noticeable</small></span><span>10<br><small>Overwhelming</small></span></div>
-    </section>
-
-    <section class="panel decision-panel">
-      <div class="section-head"><div><span class="step">5</span><h2>What do you want to do?</h2></div></div>
-      <div class="decision-grid" id="decisions">
-        <button type="button" data-value="Eat">Eat</button>
-        <button type="button" data-value="Wait 15 minutes">Wait 15 min</button>
-        <button type="button" data-value="Drink something">Get a drink</button>
-        <button type="button" data-value="Not sure yet">Not sure</button>
-      </div>
-      <label for="note">Anything else?</label>
-      <textarea id="note" rows="2" maxlength="240" placeholder="Example: I keep thinking about Pop-Tarts, but my stomach doesn't feel hungry."></textarea>
-      <button type="button" id="save" class="primary">Save check-in</button>
-      <button type="button" id="syncLogin" class="secondary">Sign in to online sync</button>
-      <p id="syncStatus" class="sync-status" aria-live="polite"></p>
-      <p id="validation" class="validation" role="alert"></p>
-    </section>
-
-    <section class="history">
-      <div class="history-head"><div><p class="eyebrow">TODAY</p><h2>Your check-ins</h2></div><button type="button" id="refreshServer" class="text-button">Refresh</button></div>
-      <div id="empty" class="empty">Your check-ins will appear here. The goal is to spot patterns, not earn a perfect score.</div>
-      <div id="entries" class="entries" aria-live="polite"></div>
-    </section>
+   </div>
+   <section>
+    <p id="status" role="status">
+     Loading history…
+    </p>
+    <div class="chips">
+     <button id="login">
+      Sign in to online sync
+     </button>
+     <button id="retry">
+      Sync / refresh
+     </button>
+    </div>
+   </section>
   </main>
-</div>
+  <script>
+   'use strict';
+const $ = id => document.getElementById(id), api = '/hunger/data', key = 'hunger-checkins-v2', oldKey = 'hunger-checkins-v1';
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const read = k => { try {
+    const v = JSON.parse(localStorage.getItem(k) || '[]');
+    return Array.isArray(v) ? v : [];
+}
+catch {
+    return [];
+} };
+const arr = v => { if (Array.isArray(v))
+    return v; try {
+    const a = JSON.parse(v || '[]');
+    return Array.isArray(a) ? a : [];
+}
+catch {
+    return [];
+} };
+let logs = read(key), pending = read(key + '-pending'), mode = 'before', state = {}, tab = 'check', busy = false;
+if (!logs.length)
+    logs = read(oldKey).map(x => ({ ...x, checkin_type: 'legacy' }));
+const persist = () => { try {
+    localStorage.setItem(key, JSON.stringify(logs));
+    localStorage.setItem(key + '-pending', JSON.stringify(pending));
+    return true;
+}
+catch {
+    return false;
+} };
+const status = t => $('status').textContent = t;
+const modes = { before: 'Before eating', after: 'After eating', general: 'General check-in' };
+const intervals = ['Under 1 hour', '1–2 hours', '2–4 hours', '4–6 hours', '6+ hours', 'Unsure'];
+const cues = ['Empty stomach', 'Growling', 'Low energy', 'Weak / shaky', 'Headache', 'Neck / suboccipital discomfort', 'Irritable', 'Hard to focus', 'Satisfied', 'Full', 'No physical cues', 'Unsure'];
+const triggers = ['Physical hunger', 'Craving', 'Habit', 'Boredom', 'Stress / emotion', 'Tiredness', 'Enjoyment', 'Reward', 'Food available', 'No desire to eat', 'Unsure'];
+function chips(id, title, options, multi = false) { return `<section><h2>${esc(title)}</h2>${multi ? '<small>Choose all that apply.</small>' : ''}<div class="chips" data-field="${id}" data-multi="${multi}">${options.map(v => `<button type="button" data-value="${esc(v)}" aria-pressed="false">${esc(v)}</button>`).join('')}</div></section>`; }
+function score() { return `<section><div class="row"><h2>How strong is the urge to eat?</h2><strong id="urgeLabel">Not answered</strong></div><input type="range" id="urge" min="0" max="10" value="0" aria-label="Urge to eat"><div class="row"><small>0 · None</small><small>10 · Overwhelming</small></div><button type="button" id="zeroUrge">No urge (0)</button> <button type="button" id="noUrge">Leave unanswered</button></section>`; }
+function drawForm() { state = {}; $('note').value = ''; $('modes').innerHTML = Object.entries(modes).map(([k, v]) => `<button type="button" data-mode="${k}" aria-pressed="${k === mode}">${v}</button>`).join(''); let html = ''; if (mode === 'after') {
+    const parents = logs.filter(x => x.checkin_type === 'before' && Number.isSafeInteger(x.id)).slice(0, 30);
+    html += `<section><h2>Link to a before-meal check-in (optional)</h2><select id="parent"><option value="">No link</option>${parents.map(x => `<option value="${x.id}">${esc(dateLabel(x))} · ${esc(x.decision || 'Before eating')}</option>`).join('')}</select></section>`;
+    html += chips('fullness', 'How physically full are you?', ['Still hungry', 'Neutral', 'Comfortably satisfied', 'Full', 'Uncomfortably full', 'Unsure']) + chips('still_want_food', 'Do you still want to eat?', ['Yes', 'No', 'Unsure']) + chips('portion_outcome', 'How much did you eat compared to what you intended?', ['Less', 'About what I intended', 'More', 'Much more', 'Did not have a plan']) + chips('eating_control', 'Did you feel in control of your eating?', ['Yes', 'Somewhat', 'No', 'Unsure']) + chips('symptom_outcome', 'Did your physical symptoms change?', ['Resolved', 'Improved', 'No change', 'Worsened', 'Did not have symptoms', 'Unsure']);
+}
+else {
+    html += chips('meal_interval', 'When did you last eat?', intervals) + chips('body', 'What are you physically feeling?', cues, true) + chips('hunger_confidence', 'Do you feel physically hungry?', ['Definitely', 'Probably', 'Unsure', 'Probably not', 'Definitely not']) + chips('triggers', 'What is driving your desire to eat?', triggers, true) + score() + chips('delayed_eating', 'Have you intentionally delayed or skipped eating?', ['Yes', 'No', 'Unsure']) + chips('decision', 'What are you choosing to do?', ['Eat a meal', 'Have a snack', 'Eat for enjoyment', 'Wait', 'Get a drink', 'Nothing', 'Unsure']);
+} $('questions').innerHTML = html; }
+$('modes').onclick = e => { const b = e.target.closest('[data-mode]'); if (b && b.dataset.mode !== mode) {
+    if ((Object.keys(state).length || $('note').value) && !confirm('Switch check-in type and discard unsaved answers?'))
+        return;
+    mode = b.dataset.mode;
+    drawForm();
+} };
+$('questions').onclick = e => { const b = e.target.closest('button[data-value]'); if (b) {
+    const g = b.parentElement, k = g.dataset.field, v = b.dataset.value;
+    if (g.dataset.multi === 'true') {
+        let a = state[k] || [];
+        a = a.includes(v) ? a.filter(x => x !== v) : [...a, v];
+        const exclusive = k === 'body' ? ['No physical cues', 'Unsure'] : ['No desire to eat', 'Unsure'];
+        if (a.includes(v)) {
+            if (exclusive.includes(v))
+                a = [v];
+            else
+                a = a.filter(x => !exclusive.includes(x));
+        }
+        state[k] = a;
+        g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', a.includes(x.dataset.value)));
+    }
+    else {
+        state[k] = v;
+        g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    }
+} if (e.target.id === 'zeroUrge') {
+    state.urge = 0;
+    $('urge').value = 0;
+    $('urgeLabel').textContent = '0/10';
+} if (e.target.id === 'noUrge') {
+    delete state.urge;
+    $('urge').value = 0;
+    $('urgeLabel').textContent = 'Not answered';
+} };
+$('questions').oninput = e => { if (e.target.id === 'urge') {
+    state.urge = Number(e.target.value);
+    $('urgeLabel').textContent = state.urge + '/10';
+} };
+$('questions').onchange = e => { if (e.target.id === 'urge') {
+    state.urge = Number(e.target.value);
+    $('urgeLabel').textContent = state.urge + '/10';
+} };
+function dateLabel(x) { const d = new Date(x.created_at); return Number.isFinite(+d) ? d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : x.time || 'Unknown date'; }
+function render() { const all = [...pending, ...logs].sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0)); $('entries').innerHTML = all.length ? all.map(x => `<article><div class="row"><strong>${esc(modes[x.checkin_type] || 'Original check-in')}</strong><small>${esc(dateLabel(x))}</small></div>${x.local_id ? '<small>Pending sync</small>' : ''}${[['Meal interval', x.meal_interval], ['Hunger recognition', x.hunger_confidence], ['Hunger score', x.hunger == null ? null : x.hunger + '/10'], ['Urge', x.urge == null ? null : x.urge + '/10'], ['Body', arr(x.body).join(', ')], ['Triggers', arr(x.triggers).join(', ')], ['Decision', x.decision], ['Fullness', x.fullness], ['Still want food', x.still_want_food], ['Portion', x.portion_outcome], ['Control', x.eating_control], ['Symptoms', x.symptom_outcome], ['Delayed eating', x.delayed_eating], ['Linked entry', x.related_checkin_id], ['Notes', x.note]].filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => `<p><small>${k}:</small> ${esc(v)}</p>`).join('')}</article>`).join('') : '<p>No check-ins yet.</p>'; insights(); }
+function insights() { const days = Number($('period').value), a = logs.filter(x => !days || Date.parse(x.created_at) >= Date.now() - days * 86400000), pre = a.filter(x => x.checkin_type === 'before' || x.checkin_type === 'general'), post = a.filter(x => x.checkin_type === 'after'); const pct = (rows, key, values, exclude = []) => { const valid = rows.filter(x => x[key] && !exclude.includes(x[key])); return valid.length ? `${Math.round(100 * valid.filter(x => values.includes(x[key])).length / valid.length)}% (${valid.filter(x => values.includes(x[key])).length}/${valid.length})` : '—'; }; let html = `<p class="muted">${a.length} synced check-ins. Missing answers are excluded. Patterns are observations, not proof of cause.</p><div class="stats">${[['Unsure about hunger', pct(pre, 'hunger_confidence', ['Unsure'])], ['Ate more than intended', pct(post, 'portion_outcome', ['More', 'Much more'], ['Did not have a plan'])], ['Symptoms improved', pct(post, 'symptom_outcome', ['Resolved', 'Improved'], ['Did not have symptoms', 'Unsure'])], ['Still want food while full', pct(post.filter(x => ['Full', 'Uncomfortably full', 'Comfortably satisfied'].includes(x.fullness)), 'still_want_food', ['Yes'], ['Unsure'])]].map(([k, v]) => `<div class="stat"><small>${k}</small><strong>${v}</strong></div>`).join('')}</div>`; const withTriggers = a.filter(x => arr(x.triggers).length), counts = {}; withTriggers.forEach(x => new Set(arr(x.triggers)).forEach(t => counts[t] = (counts[t] || 0) + 1)); html += '<h2 style="margin-top:20px">Eating triggers</h2>' + (withTriggers.length ? Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="row"><span>${esc(k)}</span><small>${v}/${withTriggers.length}</small></div><div class="bar"><i style="width:${100 * v / withTriggers.length}%"></i></div>`).join('') : '<p class="muted">Not enough data yet.</p>'); html += '<h2 style="margin-top:20px">Urge by time since eating</h2>' + intervals.slice(0, 5).map(k => { const r = pre.filter(x => x.meal_interval === k && x.urge != null && Number.isFinite(Number(x.urge))), avg = r.length ? r.reduce((s, x) => s + Number(x.urge), 0) / r.length : null; return `<div class="row"><span>${k}</span><small>${avg === null ? '—' : avg.toFixed(1) + '/10 · n=' + r.length}</small></div><div class="bar"><i style="width:${avg === null ? 0 : avg * 10}%"></i></div>`; }).join(''); $('analysis').innerHTML = html; }
+async function refresh() { const r = await fetch(api, { cache: 'no-store' }); if (r.redirected || !r.ok)
+    throw Error('Sign in or check connection'); const a = await r.json(); if (!Array.isArray(a))
+    throw Error('Unexpected response'); logs = a; persist(); render(); }
+async function sync() { if (busy)
+    return; busy = true; $('save').disabled = true; try {
+    while (pending.length) {
+        const { local_id, ...entry } = pending[0];
+        const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) });
+        if (r.redirected || !r.ok)
+            throw Error('Online sync failed');
+        const result = await r.json();
+        if (!result.ok)
+            throw Error('Online sync failed');
+        logs.unshift({ ...entry, id: result.id });
+        pending.shift();
+        persist();
+    }
+    await refresh();
+    status('Online history synced ✓ — ' + logs.length + ' entries');
+}
+catch (e) {
+    status((pending.length ? pending.length + ' pending check-in(s). ' : '') + 'Could not sync. Sign in or retry.');
+    render();
+}
+finally {
+    busy = false;
+    $('save').disabled = false;
+} }
+$('form').onsubmit = async (e) => { e.preventDefault(); if (busy)
+    return; if (!Object.keys(state).length && !$('note').value.trim()) {
+    status('Choose at least one answer or enter a note.');
+    return;
+} const entry = { ...state, checkin_type: mode, hunger: null, urge: state.urge ?? null, body: state.body || [], triggers: state.triggers || [], note: $('note').value.trim(), created_at: new Date().toISOString(), related_checkin_id: $('parent')?.value ? Number($('parent').value) : null, local_id: crypto.randomUUID?.() || String(Date.now()) }; pending.push(entry); const saved = persist(); if (!saved) {
+    pending.pop();
+    status('Local storage unavailable; check-in not saved.');
+    return;
+} drawForm(); render(); status('Saved locally — syncing…'); await sync(); };
+$('nav').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b)
+    return; tab = b.dataset.tab; ['check', 'history', 'insights'].forEach(k => $(k).hidden = k !== tab); $('nav').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); };
+$('period').onchange = insights;
+$('refresh').onclick = sync;
+$('retry').onclick = sync;
+$('login').onclick = () => location.href = api + '/login';
+drawForm();
+render();
+sync();
 
-<style>
-html,body{margin:0;padding:0;min-height:100%;background:light-dark(#f6f4ee,#151513)}
-body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);-webkit-text-size-adjust:100%}
-#hunger-app{font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",sans-serif;background-color:light-dark(#f6f4ee,#151513);color:light-dark(#20201d,#f3f1ea);min-height:100%;padding:24px 18px 48px;border-radius:0;--surface:light-dark(#ffffff,#22221f);--surface2:light-dark(#eeece5,#2b2b27);--border:light-dark(#dedbd1,#3b3b35);--muted:light-dark(#706e66,#aaa89f);--accent:light-dark(#4e6855,#9fc5a9);--accentText:light-dark(#ffffff,#142019);--warn:light-dark(#8a5b32,#d7aa7f)}
-#hunger-app *{box-sizing:border-box}#hunger-app .app{max-width:760px;margin:0 auto}.hero{display:flex;gap:20px;justify-content:space-between;align-items:flex-start;margin-bottom:24px}.eyebrow{font-size:12px;letter-spacing:.14em;font-weight:800;color:var(--accent);margin:0 0 6px}.hero h1{font-size:clamp(28px,7vw,42px);line-height:1.02;letter-spacing:-.035em;margin:0;max-width:590px}.sub{color:var(--muted);line-height:1.5;margin:12px 0 0;max-width:580px}.clock{font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap;padding-top:4px}.panel{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:20px;margin:14px 0}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.section-head>div{display:flex;align-items:center;gap:10px;min-width:0}.section-head h2,.history h2{font-size:19px;margin:0;letter-spacing:-.01em}.step{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:var(--surface2);color:var(--muted);font-size:13px;font-weight:800;flex:none}.score{font-size:27px;color:var(--accent)}input[type=range]{width:100%;margin:22px 0 8px;accent-color:var(--accent);min-height:28px}.scale-labels{display:flex;justify-content:space-between;text-align:center;font-size:12px;color:var(--muted)}.scale-labels small{font-size:10px}.meaning{background:var(--surface2);border-radius:14px;padding:11px 13px;margin-top:14px;color:var(--muted);font-size:13px;line-height:1.4}.hint{font-size:13px;color:var(--muted);margin:8px 0 12px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button,.decision-grid button{border:1px solid var(--border);background:transparent;color:inherit;border-radius:999px;min-height:44px;padding:9px 14px;font-size:14px;font-weight:650}.chips button.selected,.decision-grid button.selected{background:var(--accent);border-color:var(--accent);color:var(--accentText)}.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}.choice-grid button{min-height:82px;padding:12px;border:1px solid var(--border);background:transparent;color:inherit;border-radius:16px;text-align:left;display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:7px;align-items:center}.choice-grid button span{font-size:22px;grid-row:1/3}.choice-grid button b{font-size:14px}.choice-grid button small{color:var(--muted);font-size:11px;line-height:1.25}.choice-grid button.selected{border:2px solid var(--accent);background:var(--surface2)}.decision-grid{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 19px}label{display:block;font-size:13px;font-weight:750;margin-bottom:7px}textarea{width:100%;font:inherit;font-size:16px;background:var(--surface2);color:inherit;border:1px solid var(--border);border-radius:14px;padding:12px;resize:vertical;min-height:70px}.primary{width:100%;min-height:50px;margin-top:14px;border:0;border-radius:15px;background:var(--accent);color:var(--accentText);font-size:16px;font-weight:800}.secondary{width:100%;min-height:44px;margin-top:8px;border:1px solid var(--border);border-radius:15px;background:transparent;color:inherit;font-size:14px;font-weight:750}.sync-status{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 0;min-height:16px}.validation{font-size:13px;color:var(--warn);text-align:center;margin:6px 0 0;min-height:18px}.history{margin-top:28px}.history-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:12px}.text-button{min-height:44px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700}.empty{border:1px dashed var(--border);border-radius:18px;padding:24px;color:var(--muted);font-size:14px;line-height:1.5;text-align:center}.entries{display:grid;gap:10px}.entry{background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:14px}.entry-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.entry-score{font-size:15px;font-weight:800}.entry-time{color:var(--muted);font-size:12px}.entry-trigger{font-size:13px;font-weight:700;margin-top:8px}.entry-detail{font-size:12px;line-height:1.45;color:var(--muted);margin-top:5px}.entry-decision{display:inline-block;margin-top:9px;padding:5px 9px;border-radius:999px;background:var(--surface2);font-size:11px;font-weight:750}@media(max-width:480px){#hunger-app{padding:18px 12px 38px}.hero{display:block}.clock{margin-top:10px}.panel{padding:16px;border-radius:18px}.choice-grid{grid-template-columns:1fr}.hero h1{font-size:31px}}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}@media(hover:hover) and (pointer:fine){button:hover{filter:brightness(.97);cursor:pointer}}
-</style>
-
-<script>
-(()=>{const root=document.getElementById('hunger-app');if(!root||root.dataset.init)return;root.dataset.init='1';
-const hunger=root.querySelector('#hunger'),urge=root.querySelector('#urge'),hv=root.querySelector('#hungerValue'),uv=root.querySelector('#urgeValue'),meaning=root.querySelector('#hungerMeaning'),clock=root.querySelector('#clock'),entries=root.querySelector('#entries'),empty=root.querySelector('#empty'),validation=root.querySelector('#validation'),syncStatus=root.querySelector('#syncStatus'),note=root.querySelector('#note');
-let body=[],triggers=[],decision='',logs=[];
-const STORAGE_KEY='hunger-checkins-v1';
-const DB_NAME='hunger-checkin-db',STORE_NAME='checkins',DB_KEY='all';
-function readLocal(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return Array.isArray(saved)?saved:[]}catch(e){return []}}
-function writeLocal(data){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));return true}catch(e){return false}}
-function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('IndexedDB unavailable'));return}const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE_NAME))db.createObjectStore(STORE_NAME)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-async function readDB(){try{const db=await openDB();return await new Promise((resolve,reject)=>{const tx=db.transaction(STORE_NAME,'readonly');const req=tx.objectStore(STORE_NAME).get(DB_KEY);req.onsuccess=()=>resolve(Array.isArray(req.result)?req.result:[]);req.onerror=()=>reject(req.error)})}catch(e){return []}}
-async function writeDB(data){try{const db=await openDB();return await new Promise((resolve,reject)=>{const tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).put(data,DB_KEY);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error)})}catch(e){return false}}
-logs=readLocal();
-function updateClock(){clock.textContent=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(new Date())}updateClock();
-function hungerText(v){v=Number(v);if(v<=2)return 'Little or no physical hunger. A craving, habit, stress, or tiredness may still be very real.';if(v<=4)return 'Early hunger. Notice whether physical cues are starting to appear.';if(v<=6)return 'Moderate hunger. Food may be appropriate; check the rest of your cues.';if(v<=8)return 'Strong physical hunger. Your body is giving you a fairly clear signal.';return 'Very strong hunger. Eating soon is likely reasonable.'}
-function sync(){hv.textContent=hunger.value;uv.textContent=urge.value;meaning.textContent=hungerText(hunger.value)}hunger.addEventListener('input',sync);urge.addEventListener('input',sync);sync();
-root.querySelectorAll('#bodyCues button').forEach(btn=>btn.addEventListener('click',()=>{const v=btn.dataset.value;if(body.includes(v)){body=body.filter(x=>x!==v);btn.classList.remove('selected')}else{body.push(v);btn.classList.add('selected')}}));
-root.querySelectorAll('#triggers button').forEach(btn=>btn.addEventListener('click',()=>{const v=btn.dataset.value;if(triggers.includes(v)){triggers=triggers.filter(x=>x!==v);btn.classList.remove('selected')}else{triggers.push(v);btn.classList.add('selected')}}));
-root.querySelectorAll('#decisions button').forEach(btn=>btn.addEventListener('click',()=>{root.querySelectorAll('#decisions button').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');decision=btn.dataset.value}));
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function persist(){const localOK=writeLocal(logs);const dbOK=await writeDB(logs);if(!localOK&&!dbOK)validation.textContent='This browser could not save your check-ins locally.'}
-async function syncOnline(entry){syncStatus.textContent='Syncing online…';try{const response=await fetch('/hunger/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...entry,created_at:new Date().toISOString()})});if(response.redirected||response.status===401||response.status===403){syncStatus.textContent='Saved locally — sign in to sync';return false}if(!response.ok){syncStatus.textContent='Saved locally — online sync failed';return false}const result=await response.json();if(!result||result.ok!==true){syncStatus.textContent='Saved locally — online sync failed';return false}syncStatus.textContent='Saved locally + synced online ✓';return true}catch(e){syncStatus.textContent='Saved locally — waiting to sync';return false}}
-function parseJsonArray(value){if(Array.isArray(value))return value;try{const parsed=JSON.parse(value||'[]');return Array.isArray(parsed)?parsed:[]}catch(e){return []}}
-function serverToLocal(x){const created=x.created_at?new Date(x.created_at):new Date();return {id:x.id,hunger:Number(x.hunger),urge:Number(x.urge),body:parseJsonArray(x.body),triggers:parseJsonArray(x.triggers),decision:x.decision||'',note:x.note||'',time:new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(created),created_at:x.created_at||created.toISOString()}}
-async function refreshFromServer(){syncStatus.textContent='Refreshing from server…';try{const response=await fetch('/hunger/data',{method:'GET'});if(response.redirected||response.status===401||response.status===403){syncStatus.textContent='Sign in to online sync first';return false}if(!response.ok){syncStatus.textContent='Could not refresh server history';return false}const data=await response.json();if(!Array.isArray(data)){syncStatus.textContent='Unexpected server response';return false}logs=data.map(serverToLocal);await persist();render();syncStatus.textContent=`Online history synced ✓ — ${logs.length} ${logs.length===1?'entry':'entries'}`;return true}catch(e){syncStatus.textContent='Could not reach online history';return false}}
-function render(){empty.style.display=logs.length?'none':'block';entries.innerHTML=logs.slice().sort((a,b)=>{const aTime=a.created_at?Date.parse(a.created_at):(Number(a.id)||0);const bTime=b.created_at?Date.parse(b.created_at):(Number(b.id)||0);return bTime-aTime}).map(x=>{const reasons=Array.isArray(x.triggers)?x.triggers:(x.trigger?[x.trigger]:[]);return `<article class="entry"><div class="entry-top"><span class="entry-score">Hunger ${x.hunger}/10 · Urge ${x.urge}/10</span><span class="entry-time">${esc(x.time)}</span></div><div class="entry-trigger">${reasons.map(esc).join(' · ')}</div>${x.body.length?`<div class="entry-detail">Body: ${x.body.map(esc).join(', ')}</div>`:''}${x.note?`<div class="entry-detail">“${esc(x.note)}”</div>`:''}<span class="entry-decision">${esc(x.decision)}</span></article>`}).join('')}
-root.querySelector('#save').addEventListener('click',async()=>{if(!triggers.length||!decision){validation.textContent='Choose what brought food to mind and what you want to do.';return}validation.textContent='';const entry={hunger:Number(hunger.value),urge:Number(urge.value),body:[...body],triggers:[...triggers],decision,note:note.value.trim(),time:new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(new Date())};logs.push(entry);await persist();render();const synced=await syncOnline(entry);if(synced){await refreshFromServer()}hunger.value=5;urge.value=5;body=[];triggers=[];decision='';note.value='';root.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));sync();root.querySelector('#save').textContent='Saved ✓';setTimeout(()=>root.querySelector('#save').textContent='Save check-in',900)});
-root.querySelector('#syncLogin').addEventListener('click',()=>{window.location.href='/hunger/data/login'});
-root.querySelector('#refreshServer').addEventListener('click',refreshFromServer);
-(async()=>{const dbLogs=await readDB();if(dbLogs.length>logs.length){logs=dbLogs;writeLocal(logs)}else if(logs.length){await writeDB(logs)}render();await refreshFromServer()})();
-})();
-</script>
-</body>
+  </script>
+ </body>
 </html>
